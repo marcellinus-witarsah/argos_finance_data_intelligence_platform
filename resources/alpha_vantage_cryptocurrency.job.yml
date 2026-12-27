@@ -1,0 +1,48 @@
+resources:
+  jobs:
+    alpha_vantage_cryptocurrency:
+      name: alpha_vantage_cryptocurrency
+      max_concurrent_runs: 1
+      performance_target: STANDARD
+      queue:
+        enabled: true
+
+      schedule:
+        quartz_cron_expression: "0 0 1 * * ?"
+        timezone_id: UTC
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: symbol
+          default: BTC
+        - name: market
+          default: USD
+
+      tasks:
+        - task_key: ingestion_alpha_vantage_cryptocurrency
+          spark_python_task:
+            python_file: ../src/api2bronze/alpha_vantage_cryptocurrency.py
+            parameters:
+              - --catalog
+              - "{{job.parameters.catalog}}"
+              - --schema
+              - "{{job.parameters.schema}}"
+              - --symbol
+              - "{{job.parameters.symbol}}"
+              - --market
+              - "{{job.parameters.market}}"
+          environment_key: default
+          max_retries: 2
+          min_retry_interval_millis: 900000
+          disable_auto_optimization: true
+          timeout_seconds: 1800
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/*.whl

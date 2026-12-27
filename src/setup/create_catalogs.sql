@@ -1,0 +1,4 @@
+-- Set up catalogs
+CREATE CATALOG IF NOT EXISTS argos_dev;
+CREATE CATALOG IF NOT EXISTS argos_stg;
+CREATE CATALOG IF NOT EXISTS argos_prd;
